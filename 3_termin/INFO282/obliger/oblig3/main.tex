@@ -1,0 +1,280 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{float}
+\usepackage{tikz}
+
+\tikzset{
+  world/.style={draw, rounded corners, minimum width=1.5cm, minimum height=0.65cm,
+                font=\small\sffamily, fill=white},
+  aedge/.style={thick, blue!70!black},
+  bedge/.style={thick, red!70!black, dashed},
+  alab/.style={font=\small, text=blue!70!black, above},
+  blab/.style={font=\small, text=red!70!black, right},
+}
+
+\newcommand{\w}[1]{\mathsf{#1}}
+\newcommand{\K}[1]{\mathrm{K}_{#1}}
+\newcommand{\KB}[1]{\mathit{KB}_{#1}}
+\newcommand{\mo}[1]{\mathit{#1}}
+
+\title{Oblig 3}
+\author{Sondre Fosså}
+\date{\today}
+\setcounter{secnumdepth}{0}
+\begin{document}
+
+\maketitle
+
+\section{Exercise 1}
+
+\subsection{Atomic propositions}
+
+One atom for each month and one for each day:
+\[
+P = \{\mo{may}, \mo{june}, \mo{july}, \mo{aug}, d_{14}, d_{15}, d_{16}, d_{17}, d_{18}, d_{19}\}
+\]
+$\mo{may}$ means the birthday is in May, $d_{15}$ means it is on the 15th, and
+so on.
+
+\subsection{Worlds}
+
+One world for each possible date:
+\[
+W = \{\w{May15}, \w{May16}, \w{May19}, \w{Jun17}, \w{Jun18}, \w{Jul14},
+      \w{Jul16}, \w{Aug14}, \w{Aug15}, \w{Aug17}\}
+\]
+Each world makes its month and its day true:
+\[
+\begin{aligned}
+V(\mo{may})  &= \{\w{May15}, \w{May16}, \w{May19}\} & V(d_{14}) &= \{\w{Jul14}, \w{Aug14}\}\\
+V(\mo{june}) &= \{\w{Jun17}, \w{Jun18}\}            & V(d_{15}) &= \{\w{May15}, \w{Aug15}\}\\
+V(\mo{july}) &= \{\w{Jul14}, \w{Jul16}\}            & V(d_{16}) &= \{\w{May16}, \w{Jul16}\}\\
+V(\mo{aug})  &= \{\w{Aug14}, \w{Aug15}, \w{Aug17}\} & V(d_{17}) &= \{\w{Jun17}, \w{Aug17}\}\\
+             &                                       & V(d_{18}) &= \{\w{Jun18}\}\\
+             &                                       & V(d_{19}) &= \{\w{May19}\}
+\end{aligned}
+\]
+
+\subsection{Relations}
+
+Albert only knows the month, so he can't tell apart worlds with the same month.
+Bernard only knows the day, so he can't tell apart worlds with the same day.
+\[
+\begin{aligned}
+R_a &= \{(u,v) \in W \times W \mid u \text{ and } v \text{ have the same month}\}\\
+R_b &= \{(u,v) \in W \times W \mid u \text{ and } v \text{ have the same day}\}
+\end{aligned}
+\]
+This gives these groups, where each agent can't tell the worlds in a group apart:
+\[
+\begin{aligned}
+R_a&: \quad \{\w{May15}, \w{May16}, \w{May19}\},\ \{\w{Jun17}, \w{Jun18}\},\ \{\w{Jul14}, \w{Jul16}\},\ \{\w{Aug14}, \w{Aug15}, \w{Aug17}\}\\
+R_b&: \quad \{\w{Jul14}, \w{Aug14}\},\ \{\w{May15}, \w{Aug15}\},\ \{\w{May16}, \w{Jul16}\},\ \{\w{Jun17}, \w{Aug17}\},\\
+   &\phantom{: \quad} \{\w{Jun18}\},\ \{\w{May19}\}
+\end{aligned}
+\]
+So the model is $M = \langle W, \{R_a, R_b\}, V\rangle$. Both relations are
+equivalence relations (reflexive, symmetric and transitive), since ``same
+month'' and ``same day'' are.
+
+Following the lines shows what the agents consider possible about each other.
+For example, in $\w{May15}$ Albert considers $\w{May16}$ possible, and in
+$\w{May16}$ Bernard considers $\w{Jul16}$ possible. So in $\w{May15}$ Albert
+considers it possible that Bernard considers $\w{Jul16}$ possible.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    % May
+    \node[world] (May15) at (2.1,0)    {May 15};
+    \node[world] (May16) at (4.2,0)    {May 16};
+    \node[world] (May19) at (10.5,0)   {May 19};
+    % June
+    \node[world] (Jun17) at (6.3,-1.4) {Jun 17};
+    \node[world] (Jun18) at (8.4,-1.4) {Jun 18};
+    % July
+    \node[world] (Jul14) at (0,-2.8)   {Jul 14};
+    \node[world] (Jul16) at (4.2,-2.8) {Jul 16};
+    % August
+    \node[world] (Aug14) at (0,-4.2)   {Aug 14};
+    \node[world] (Aug15) at (2.1,-4.2) {Aug 15};
+    \node[world] (Aug17) at (6.3,-4.2) {Aug 17};
+    % Albert: same month
+    \draw[aedge] (May15) -- node[alab]{$a$} (May16);
+    \draw[aedge] (May16) -- node[alab]{$a$} (May19);
+    \draw[aedge] (Jun17) -- node[alab]{$a$} (Jun18);
+    \draw[aedge] (Jul14) -- node[alab, pos=0.25]{$a$} (Jul16);
+    \draw[aedge] (Aug14) -- node[alab]{$a$} (Aug15);
+    \draw[aedge] (Aug15) -- node[alab]{$a$} (Aug17);
+    % Bernard: same day
+    \draw[bedge] (Jul14) -- node[blab]{$b$} (Aug14);
+    \draw[bedge] (May15) -- node[blab]{$b$} (Aug15);
+    \draw[bedge] (May16) -- node[blab]{$b$} (Jul16);
+    \draw[bedge] (Jun17) -- node[blab]{$b$} (Aug17);
+  \end{tikzpicture}
+  \caption{The model $M$. Solid lines are Albert ($a$), dashed lines are
+    Bernard ($b$). Reflexive loops and lines that follow from transitivity are
+    not drawn.}
+  \label{fig:m0}
+\end{figure}
+
+\section{Exercise 2}
+
+$(M,w) \Vdash \K{i}\varphi$ means that $\varphi$ is true in every $u$ with
+$R_i w u$. In each proof I assume the left side of the implication is true at
+$w$ and show that the right side is too.
+
+\subsection{1. Reflexive}
+
+$R_i$ is reflexive if $R_i w w$ for every $w \in W$.
+
+Assume $(M,w) \Vdash \K{i}\varphi$. Then $\varphi$ is true in every $u$ with
+$R_i w u$. $R_i$ is reflexive, so $R_i w w$, which means $\varphi$ is true in
+$w$. So $(M,w) \Vdash \K{i}\varphi \to \varphi$. \qed
+
+\subsection{2. Transitive}
+
+$R_i$ is transitive if $R_i w u$ and $R_i u v$ always give $R_i w v$.
+
+Assume $(M,w) \Vdash \K{i}\varphi$. Take any $u$ and $v$ with $R_i w u$ and
+$R_i u v$. By transitivity $R_i w v$, so $(M,v) \Vdash \varphi$. So $\varphi$ is
+true in every world $u$ can see, which means $(M,u) \Vdash \K{i}\varphi$. This
+holds for every $u$ that $w$ can see, so $(M,w) \Vdash \K{i}\K{i}\varphi$.
+\qed
+
+\subsection{3. Right Euclidean}
+
+$R_i$ is right Euclidean if $R_i w u$ and $R_i w v$ always give $R_i u v$.
+
+Assume $(M,w) \Vdash \neg\K{i}\varphi$. Then there is a $v$ with $R_i w v$ and
+$(M,v) \nVdash \varphi$. Take any $u$ with $R_i w u$. Since $R_i w u$ and
+$R_i w v$, right Euclidean gives $R_i u v$. So $u$ can see a world where
+$\varphi$ is false, which means $(M,u) \Vdash \neg\K{i}\varphi$. This holds for
+every $u$ that $w$ can see, so $(M,w) \Vdash \K{i}\neg\K{i}\varphi$. \qed
+
+\section{Exercise 3}
+
+Announcing $\chi$ in a model $M$ gives the model
+$M_{\chi!} = \langle W', \{R'_i \mid i \in A\}, V'\rangle$, where
+\[
+W' = \{w \in W \mid (M,w) \Vdash \chi\}, \qquad
+R'_i = R_i \cap (W' \times W'), \qquad
+V'(p) = V(p) \cap W'.
+\]
+So it removes every world where $\chi$ is false, and keeps the lines between
+the worlds that are left. In each step below I give $W'$ and draw $R'_a$ and
+$R'_b$. $V'$ just keeps the month and day of each world that is left.
+
+To say that agent $i$ knows the birthday I use
+\[
+\KB{i} := \bigvee_{w \in W} \K{i}\,\delta_w
+\]
+where $\delta_w$ is the date of $w$, for example
+$\delta_{\w{May15}} = \mo{may} \wedge d_{15}$. $\KB{i}$ is true in a world when
+$i$'s group for that world only has that one world in it.
+
+I start with $M_0 = M$ from Exercise 1.
+
+\subsection{1. The announcements}
+
+\paragraph{Albert:} \emph{``I don't know when your birthday is, but I know
+Bernard doesn't know either.''}
+\[
+\chi_1 := \neg\KB{a} \wedge \K{a}\neg\KB{b}
+\]
+Albert doesn't know in any world, so $\neg\KB{a}$ is true everywhere. Bernard
+knows only in $\w{May19}$ and $\w{Jun18}$. Albert can only know that Bernard
+doesn't know if neither of those is in his month, so May and June are removed:
+\[
+W_1 = \{\w{Jul14}, \w{Jul16}, \w{Aug14}, \w{Aug15}, \w{Aug17}\}
+\]
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    \node[world] (Jul14) at (0,-2.8)   {Jul 14};
+    \node[world] (Jul16) at (4.2,-2.8) {Jul 16};
+    \node[world] (Aug14) at (0,-4.2)   {Aug 14};
+    \node[world] (Aug15) at (2.1,-4.2) {Aug 15};
+    \node[world] (Aug17) at (6.3,-4.2) {Aug 17};
+    \draw[aedge] (Jul14) -- node[alab]{$a$} (Jul16);
+    \draw[aedge] (Aug14) -- node[alab]{$a$} (Aug15);
+    \draw[aedge] (Aug15) -- node[alab]{$a$} (Aug17);
+    \draw[bedge] (Jul14) -- node[blab]{$b$} (Aug14);
+  \end{tikzpicture}
+  \caption{$M_1 = (M_0)_{\chi_1!}$}
+\end{figure}
+
+\paragraph{Bernard:} \emph{``Now I do.''}
+\[
+\chi_2 := \KB{b}
+\]
+``I didn't know originally'' is greyed out in the task, so only ``now I do''
+is announced. It would not change anything anyway, since Albert's announcement
+already showed that Bernard didn't know at the start.
+Bernard now knows in $\w{Jul16}$, $\w{Aug15}$ and $\w{Aug17}$. $\w{Jul14}$ and
+$\w{Aug14}$ are removed, since 14 is in both July and August:
+\[
+W_2 = \{\w{Jul16}, \w{Aug15}, \w{Aug17}\}
+\]
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    \node[world] (Jul16) at (4.2,-2.8) {Jul 16};
+    \node[world] (Aug15) at (2.1,-4.2) {Aug 15};
+    \node[world] (Aug17) at (6.3,-4.2) {Aug 17};
+    \draw[aedge] (Aug15) -- node[alab]{$a$} (Aug17);
+  \end{tikzpicture}
+  \caption{$M_2 = (M_1)_{\chi_2!}$}
+\end{figure}
+
+\paragraph{Albert:} \emph{``Well, now I know too!''}
+\[
+\chi_3 := \KB{a}
+\]
+Albert only knows in $\w{Jul16}$, since $\w{Aug15}$ and $\w{Aug17}$ are still
+in the same group. So they are removed:
+\[
+W_3 = \{\w{Jul16}\}
+\]
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[x=1.15cm]
+    \node[world] (Jul16) at (4.2,-2.8) {Jul 16};
+  \end{tikzpicture}
+  \caption{$M_3 = (M_2)_{\chi_3!}$}
+\end{figure}
+
+\subsection{2. Cheryl's birthday}
+
+Only one world is left, so Cheryl's birthday is \textbf{July 16}.
+
+\section{Exercise 4}
+
+From the definition of $M_{\chi!}$ in Exercise 3, $W' \subseteq W$ and
+$R'_i = R_i \cap (W' \times W')$. So $R'_i u v$ means that $u, v \in W'$ and
+$R_i u v$.
+
+\subsection{1. Reflexive}
+
+Take any $w \in W'$. Then $w \in W$ because $W' \subseteq W$, so $R_i w w$
+because $R_i$ is reflexive. Since $w \in W'$ we get
+$R'_i w w$. \qed
+
+\subsection{2. Transitive}
+
+Take $w_1, w_2, w_3 \in W'$ with $R'_i w_1 w_2$ and $R'_i w_2 w_3$. Then
+$R_i w_1 w_2$ and $R_i w_2 w_3$, so $R_i w_1 w_3$ by transitivity. Since
+$w_1, w_3 \in W'$ we get $R'_i w_1 w_3$. \qed
+
+\subsection{3. Right Euclidean}
+
+Take $w, u_1, u_2 \in W'$ with $R'_i w u_1$ and $R'_i w u_2$. Then $R_i w u_1$
+and $R_i w u_2$, so $R_i u_1 u_2$ by right Euclidean. Since $u_1, u_2 \in W'$
+we get $R'_i u_1 u_2$. \qed
+
+\end{document}
